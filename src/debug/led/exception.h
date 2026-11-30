@@ -10,13 +10,16 @@ __STATIC_FORCEINLINE void DebugLed_Exception_Init(void) {
                 | GPIO_CRL_MODE5_0 | GPIO_CRL_MODE5_1;
 }
 
+
 __STATIC_FORCEINLINE void DebugLed_Exception_On(void) {
     GPIOB->BSRR = GPIO_DL2_EXCEPTION;
 }
 
+
 __STATIC_FORCEINLINE void DebugLed_Exception_Off(void) {
     GPIOB->BRR = GPIO_DL2_EXCEPTION;
 }
+
 
 __STATIC_FORCEINLINE void DebugLed_Exception_Toggle(void) {
     GPIOB->ODR ^= GPIO_DL2_EXCEPTION;

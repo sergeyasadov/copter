@@ -12,12 +12,12 @@ __STATIC_FORCEINLINE void DebugLed_Power_Init(void) {
 
 
 __STATIC_FORCEINLINE void DebugLed_Power_On(void) {
-    GPIOB->BSRR |= GPIO_DL0_POWER;
+    GPIOB->BSRR = GPIO_DL0_POWER;
 }
 
 
 __STATIC_FORCEINLINE void DebugLed_Power_Off(void) {
-    GPIOB->BRR |= GPIO_DL0_POWER;
+    GPIOB->BRR = GPIO_DL0_POWER;
 }
 
 
