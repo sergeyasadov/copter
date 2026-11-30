@@ -18,6 +18,7 @@ struct TON {
     uint32_t (*fGetCurrentMS)(void);
 };
 
+
 void TON_Init(struct TON* timer, uint32_t(*fGetCurrentMS)(void));
 
 void TON_Update(struct TON* timer);

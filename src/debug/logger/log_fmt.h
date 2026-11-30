@@ -36,10 +36,19 @@
 #define DEBUG_LOG__ERR__PREFIX       DEBUG_LOG_TEMPLATE_ERR     DEBUG_LOG_TEMPLATE_MODULE
 
 
+#ifdef DEBUG_MODE
+
 #define DEBUG_LOGGER_OK(__str)      DEBUG_PRINT_MODULE(DEBUG_LOG__OK__PREFIX,   __str)
 #define DEBUG_LOGGER_ERR(__str)     DEBUG_PRINT_MODULE(DEBUG_LOG__ERR__PREFIX,  __str)
 #define DEBUG_LOGGER_EXC(__str)     DEBUG_PRINT_MODULE(DEBUG_LOG__EXC__PREFIX,  __str)
 
+#else
+
+#define DEBUG_LOGGER_OK(__str)      ((void)(__str))
+#define DEBUG_LOGGER_ERR(__str)     ((void)(__str))
+#define DEBUG_LOGGER_EXC(__str)     ((void)(__str))
+
+#endif
 
 __STATIC_FORCEINLINE void DebugLogger_Init(void) {
     DEBUG_PRINT_INIT();

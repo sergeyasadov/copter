@@ -1,55 +1,82 @@
+#include "debug/status.h"
 #include "defines.h"
+// #include "drivers/MPU9250/MPU9250.h"
 #include "drivers/motor/motor.h"
-#include "asserts.h"
+#include "drivers/CRSF/CRSF_Receiver.h"
+// #include "asserts.h"
+#include "protocols/CRSF/CRSF.h"
+#include "protocols/CRSF/CRSF_Defines.h"
 #include "utils/clock_config.h"
-#include "debug/debug.h"
+#include "debug/debug_led.h"
 #include "utils/delay.h"
 #include "status.h"
-#include "utils/timers/TON/TON.h"
+// #include "utils/timers/TON/TON.h"
+
 
 #include <stdint.h>
-#include <stdio.h>
 
 
 __NO_RETURN
 int main(void) {
-    const int32_t resultClockConfig __unused = ClockConfig_72MHz_HSE_Init();
-    DelayMs(1500);
+    DebugLed_Init(DL_TYPE_POWER);
+    (void)ClockConfig_72MHz_HSE_Init();
+    DelayMs(1024);
 
-    Debug_Init();
+    DebugLed_Init(DL_TYPE_EXCEPTION);
+    DebugLed_Init(DL_TYPE_SIGNAL);
 
-    if(resultClockConfig < 0) {
-        DebugLog(STATUS_ERROR, "reusltClockConfig");
-        while(1) {
-            DelayMs(500);
-        }
-    }
+    // Debug_Init();
+
+    struct CRSF_TypeDef crsf;
+    CRSF_Receiver_Init(&crsf);
 
     struct Motor_TypeDef motor;
     Motor_Init(&motor);
 
-    DebugLog(STATUS_EXCEPTION, "Start main loop");
 
     while (1) {
-        for(uint_fast8_t i = 0; i < 100; i++) {
-            DebugLogf(STATUS_OK, "%i", i);
-            motor.value[0] = motor.value[1] = motor.value[2] = motor.value[3] = (uint8_t)i;
-            Motor_Set(&motor);
+        if(CRSF_Receiver_Read(&crsf)) {
+            DebugLed_SetStatus(STATUS_OK);
 
-            DelayMs(10);
+            CRSF_DecodeChannels(&crsf);
+
+            crsf.data[0] = (uint8_t)LINTERP(crsf.data[0], 172, 1811, 0, 100);
+            crsf.data[1] = (uint8_t)LINTERP(crsf.data[1], 172, 1811, 0, 100);
+            crsf.data[2] = (uint8_t)LINTERP(crsf.data[2], 172, 1811, 0, 100);
+            crsf.data[3] = (uint8_t)LINTERP(crsf.data[3], 172, 1811, 0, 100);
+
+            const int32_t throttle = crsf.data[2];
+            const int32_t roll    = (int32_t)crsf.data[0] - 50;
+            const int32_t pitch   = (int32_t)crsf.data[1] - 50;
+            const int32_t yaw     = (int32_t)crsf.data[3] - 50;
+            const int32_t checkout = LINTERP(crsf.data[4], 172, 1811, 0, 100);
+
+            motor.value[2] = (uint8_t)CLAMP(throttle - roll - pitch - yaw, 0, 100);
+            motor.value[1] = (uint8_t)CLAMP(throttle - roll + pitch + yaw, 0, 100);
+            motor.value[0] = (uint8_t)CLAMP(throttle + roll + pitch - yaw, 0, 100);
+            motor.value[3] = (uint8_t)CLAMP(throttle + roll - pitch + yaw, 0, 100);
+
+
+            // DebugLogf(STATUS_OK, "%u\t%u\t%u\t%u\t\t%u\t%u\t%u\t%u",
+            //     motor.value[0],
+            //     motor.value[1],
+            //     motor.value[2],
+            //     motor.value[3],
+            //     crsf.data[0],
+            //     crsf.data[1],
+            //     crsf.data[2],
+            //     crsf.data[3]
+            // );
+
+            if(checkout == 50) {
+                Motor_Reset(&motor);
+            }
+            else {
+                Motor_Update(&motor);
+            }
+
+
         }
-
-        DelayMs(2000);
-        for(uint_fast8_t i = 100; i; i--) {
-            DebugLogf(STATUS_OK, "%i", i);
-            motor.value[0] = motor.value[1] = motor.value[2] = motor.value[3] = (uint8_t)i;
-
-            Motor_Set(&motor);
-
-            DelayMs(10);
-        }
-        Motor_Reset(&motor);
-        DelayMs(2000);
     }
 }
 

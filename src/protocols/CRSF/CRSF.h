@@ -5,7 +5,7 @@
 #include "CRSF_Defines.h"
 
 
-void CRSF_DecodeChannels(const struct CRSF_TypeDef*, uint16_t*);
+void CRSF_DecodeChannels(struct CRSF_TypeDef*);
 
 uint8_t CRSF_CRC8_Get(const uint8_t*, const uint_fast8_t);
 

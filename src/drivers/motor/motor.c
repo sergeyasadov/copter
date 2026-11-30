@@ -10,9 +10,9 @@ void Motor_Init(struct Motor_TypeDef* m) {
 }
 
 
-void Motor_Set(const struct Motor_TypeDef* m) {
-    for(uint_fast8_t i = 4; i; i--) {
-        TIM1_CH_Set(i, m->value[i - 1]);
+void Motor_Update(const struct Motor_TypeDef* m) {
+    for(uint_fast8_t i = 0; i < 4; i++) {
+        TIM1_CH_Set(i, m->value[i]);
     }
 }
 
@@ -24,5 +24,5 @@ void Motor_Write(const uint_fast8_t n, const uint_fast8_t val) {
 
 void Motor_Reset(struct Motor_TypeDef* m) {
     *m = (struct Motor_TypeDef){0};
-    Motor_Set(m);
+    Motor_Update(m);
 }

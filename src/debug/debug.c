@@ -1,11 +1,14 @@
+#include "../config.h"
+
 #include "debug.h"
 #include "debug_led.h"
 
 #include "logger/log_fmt.h"
 #include "status.h"
 
+#include <nanoprintf/nanoprintf.h>
+
 #include <stdarg.h>
-#include <stdio.h>
 //========================================================================================
 #define DEBUG_BUF_LOGF_SIZE 128
 //========================================================================================
@@ -25,8 +28,9 @@ void Debug_Init(void) {
     DebugLed_Init(DL_TYPE_EXCEPTION);
     DEBUG_LOGGER_OK("Debug exception-led init");
 
-    DebugLed_SetState(DL_TYPE_EXCEPTION, 0);
-    DebugLed_SetState(DL_TYPE_SIGNAL, 0);
+    DebugLed_SetState(DL_TYPE_EXCEPTION, 1);
+    DebugLed_SetState(DL_TYPE_SIGNAL, 1);
+    DebugLed_SetState(DL_TYPE_POWER, 1);
 }
 //----------------------------------------------------------------------------------------
 void DebugLog(const enum Status status, const char* str) {
@@ -53,18 +57,8 @@ void DebugLogf(const enum Status status, const char* fmt, ...) {
 
     va_list args;
     va_start(args, fmt);
-    int n = vsnprintf(buffer, sizeof(buffer), fmt, args);
+    (void)npf_vsnprintf(buffer, sizeof buffer, fmt, args);
     va_end(args);
-
-    if(n < 0) {
-        DebugLog(STATUS_EXCEPTION, "Debug log format");
-        return;
-    }
-
-    if((uint32_t)(n) >= sizeof(buffer)) {
-        buffer[sizeof(buffer) - 2] = '~';
-        buffer[sizeof(buffer) - 1] = '\0';
-    }
 
     DebugLog(status, buffer);
 }

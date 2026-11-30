@@ -46,7 +46,7 @@ __STATIC_INLINE int p_CRSF_Receiver_Feed(struct CRSF_TypeDef* crsf, uint8_t b) {
         if(crsf_frame[2] == CRSF_TYPE_RC_CHANNELS
             && CRSF_CRC8_Get(&crsf_frame[2], crsf_frame[1] - 1u) == crsf_frame[crsf_frame[1] + 1u]
         ) {
-            memcpy(crsf->data, crsf_frame, CRSF_RC_FRAME_LEN + 2u);
+            memcpy(crsf->frame, crsf_frame, CRSF_RC_FRAME_LEN + 2u);
             crsf->len = crsf_frame[1];
             return 1;
         }
@@ -77,8 +77,12 @@ void CRSF_Receiver_Init(struct CRSF_TypeDef* crsf) {
 
     crsf->len = 0;
 
-    for(uint_fast8_t i = 0; i < CRSF_FRAME_SIZE; i++) {
+    for(uint_fast8_t i = 0; i < CRSF_DATA_SIZE; i++) {
         crsf->data[i] = 0;
+    }
+
+    for(uint_fast8_t i = 0; i < CRSF_FRAME_SIZE; i++) {
+        crsf->frame[i] = 0;
     }
 
     rx_tail = 0;

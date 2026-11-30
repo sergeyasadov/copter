@@ -14,10 +14,12 @@
 #define CRSF_OFFSET__FRAME_LENGTH 1u
 #define CRSF_OFFSET__TYPE 2u
 #define CRSF_OFFSET__PAYLOAD 3u
+#define CRSF_DATA_SIZE 16
 
 
 struct CRSF_TypeDef {
-    uint8_t data[64];
+    uint16_t data[CRSF_DATA_SIZE];
+    uint8_t frame[CRSF_FRAME_SIZE];
     uint_fast8_t len;
 };
 

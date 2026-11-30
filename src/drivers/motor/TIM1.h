@@ -1,6 +1,7 @@
 #ifndef TIMER1_H
 #define TIMER1_H
 
+
 #include "../../defines.h"
 
 
@@ -26,6 +27,7 @@ __STATIC_INLINE void TIM1_GPIO_Channel4_Init(void) {
     GPIOA->CRH = (GPIOA->CRH & ~(GPIO_CRH_CNF11 | GPIO_CRH_MODE11))
                 | GPIO_CRH_MODE11 | GPIO_CRH_CNF11_1;
 }
+
 
 __STATIC_INLINE void TIM1_Channel1_Init(void) {
     TIM1->CCMR1 = (TIM1->CCMR1 & ~TIM_CCMR1_OC1M)
@@ -82,15 +84,17 @@ __STATIC_INLINE void TIM1_Init(void) {
 }
 
 
-__STATIC_INLINE void TIM1_CH_Set(const uint_fast8_t ch, uint_fast8_t val) {
+#define TIM_CCRx_Set(x) case (x) : { TIM1->CCR##x = (TIM1->ARR + 1) * val / 100; return; }
+
+__STATIC_INLINE void TIM1_CH_Set(uint_fast8_t ch, uint_fast8_t val) {
     if(val > 100)
         val = 100;
 
-    switch(ch) {
-        case 0: { TIM1->CCR1 = (TIM1->ARR + 1) * val / 100; return; }
-        case 1: { TIM1->CCR2 = (TIM1->ARR + 1) * val / 100; return; }
-        case 2: { TIM1->CCR3 = (TIM1->ARR + 1) * val / 100; return; }
-        case 3: { TIM1->CCR4 = (TIM1->ARR + 1) * val / 100; return; }
+    switch(ch + 1) {
+        TIM_CCRx_Set(1);
+        TIM_CCRx_Set(2);
+        TIM_CCRx_Set(3);
+        TIM_CCRx_Set(4);
         default: return;
     }
 }

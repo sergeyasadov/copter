@@ -5,7 +5,7 @@
 //========================================================================================
 // DEBUG LED
 #define GPIO_DL0_POWER_Bit       (8UL) //PB8
-#define GPIO_DL0_POWER_Msk        (1UL << GPIO_DL0_POWER_Bit)
+#define GPIO_DL0_POWER_Msk       (1UL << GPIO_DL0_POWER_Bit)
 #define GPIO_DL0_POWER           GPIO_DL0_POWER_Msk
 
 #define GPIO_DL1_SIGNAL_Bit      (9UL) //PB9
@@ -17,7 +17,7 @@
 #define GPIO_DL2_EXCEPTION       GPIO_DL2_EXCEPTION_Msk
 //========================================================================================
 // D-Motor
-#define GPIO_MOTOR_CH1_Bit      (8UL)
+#define GPIO_MOTOR_CH1_Bit      (8UL) //PA8
 #define GPIO_MOTOR_CH1_Msk      (1UL << GPIO_MOTOR_CH1_Bit)
 #define GPIO_MOTOR_CH1          GPIO_MOTOR_CH1_Msk
 
@@ -65,6 +65,15 @@
 #define GPIO_MPU_INT_Bit        (0UL) //PB0
 #define GPIO_MPU_INT_Msk        (1UL << GPIO_MPU_INT_Bit)
 #define GPIO_MPU_INT            GPIO_MPU_INT_Msk
+
+
+#define GPIO_MPU_I2C2_SCL_Bit   (10UL) //PB10
+#define GPIO_MPU_I2C2_SCL_Msk   (1UL << GPIO_MPU_I2C2_SCL_Bit)
+#define GPIO_MPU_I2C2_SCL       GPIO_MPU_I2C2_SCL_Msk
+
+#define GPIO_MPU_I2C2_SDA_Bit   (11UL) //PB11
+#define GPIO_MPU_I2C2_SDA_Msk   (1UL << GPIO_MPU_I2C2_SDA_Bit)
+#define GPIO_MPU_I2C2_SDA       GPIO_MPU_I2C2_SDA_Msk
 //========================================================================================
 // UART_DEBUG (UART2) [Not sync]
 #define GPIO_UART_DEBUG_TX_Bit      (2u) //PA2

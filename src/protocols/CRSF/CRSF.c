@@ -1,4 +1,5 @@
 #include "CRSF.h"
+#include "CRSF_Defines.h"
 
 
 static const uint8_t p_csrf_crc8tab[256] = {
@@ -21,7 +22,7 @@ static const uint8_t p_csrf_crc8tab[256] = {
 };
 
 
-uint8_t CRSF_CRC8_Check(const uint8_t* ptr, const uint_fast8_t len) {
+uint8_t CRSF_CRC8_Get(const uint8_t* ptr, const uint_fast8_t len) {
     uint8_t crc = 0;
     for(uint_fast8_t i = 0; i < len; i++) {
         crc = p_csrf_crc8tab[crc ^ *ptr++];
@@ -30,23 +31,23 @@ uint8_t CRSF_CRC8_Check(const uint8_t* ptr, const uint_fast8_t len) {
 }
 
 
-void CRSF_DecodeChannels(const struct CRSF_TypeDef* crsf, uint16_t* channels) {
-    const uint8_t* payload = &crsf->data[CRSF_OFFSET__PAYLOAD];
-    channels[0]  = (payload[0]         | (payload[1]  << 8)) & 0x07FF;
-    channels[1]  = ((payload[1]  >> 3) | (payload[2]  << 5)) & 0x07FF;
-    channels[2]  = ((payload[2]  >> 6) | (payload[3]  << 2)  | (payload[4] << 10)) & 0x07FF;
-    channels[3]  = ((payload[4]  >> 1) | (payload[5]  << 7)) & 0x07FF;
-    channels[4]  = ((payload[5]  >> 4) | (payload[6]  << 4)) & 0x07FF;
-    channels[5]  = ((payload[6]  >> 7) | (payload[7]  << 1)  | (payload[8] << 9)) & 0x07FF;
-    channels[6]  = ((payload[8]  >> 2) | (payload[9]  << 6)) & 0x07FF;
-    channels[7]  = ((payload[9]  >> 5) | (payload[10] << 3)) & 0x07FF;
+void CRSF_DecodeChannels(struct CRSF_TypeDef* crsf) {
+    const uint8_t* payload = &crsf->frame[CRSF_OFFSET__PAYLOAD];
+    crsf->data[0]  = (payload[0]         | (payload[1]  << 8)) & 0x07FF;
+    crsf->data[1]  = ((payload[1]  >> 3) | (payload[2]  << 5)) & 0x07FF;
+    crsf->data[2]  = ((payload[2]  >> 6) | (payload[3]  << 2)  | (payload[4] << 10)) & 0x07FF;
+    crsf->data[3]  = ((payload[4]  >> 1) | (payload[5]  << 7)) & 0x07FF;
+    crsf->data[4]  = ((payload[5]  >> 4) | (payload[6]  << 4)) & 0x07FF;
+    crsf->data[5]  = ((payload[6]  >> 7) | (payload[7]  << 1)  | (payload[8] << 9)) & 0x07FF;
+    crsf->data[6]  = ((payload[8]  >> 2) | (payload[9]  << 6)) & 0x07FF;
+    crsf->data[7]  = ((payload[9]  >> 5) | (payload[10] << 3)) & 0x07FF;
 
-    channels[8]  = (payload[11]        | (payload[12] << 8)) & 0x07FF;
-    channels[9]  = ((payload[12] >> 3) | (payload[13] << 5)) & 0x07FF;
-    channels[10] = ((payload[13] >> 6) | (payload[14] << 2)  | (payload[15] << 10)) & 0x07FF;
-    channels[11] = ((payload[15] >> 1) | (payload[16] << 7)) & 0x07FF;
-    channels[12] = ((payload[16] >> 4) | (payload[17] << 4)) & 0x07FF;
-    channels[13] = ((payload[17] >> 7) | (payload[18] << 1)  | (payload[19] << 9)) & 0x07FF;
-    channels[14] = ((payload[18] >> 2) | (payload[19] << 6)) & 0x07FF;
-    channels[15] = ((payload[19] >> 5) | (payload[20] << 3)) & 0x07FF;
+    crsf->data[8]  = (payload[11]        | (payload[12] << 8)) & 0x07FF;
+    crsf->data[9]  = ((payload[12] >> 3) | (payload[13] << 5)) & 0x07FF;
+    crsf->data[10] = ((payload[13] >> 6) | (payload[14] << 2)  | (payload[15] << 10)) & 0x07FF;
+    crsf->data[11] = ((payload[15] >> 1) | (payload[16] << 7)) & 0x07FF;
+    crsf->data[12] = ((payload[16] >> 4) | (payload[17] << 4)) & 0x07FF;
+    crsf->data[13] = ((payload[17] >> 7) | (payload[18] << 1)  | (payload[19] << 9)) & 0x07FF;
+    crsf->data[14] = ((payload[18] >> 2) | (payload[19] << 6)) & 0x07FF;
+    crsf->data[15] = ((payload[19] >> 5) | (payload[20] << 3)) & 0x07FF;
 }
