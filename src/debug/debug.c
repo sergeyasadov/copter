@@ -1,14 +1,18 @@
+#include "../config.h"
+
 #include "debug.h"
 #include "debug_led.h"
-#include "logger/logger.h"
+
+#include "logger/log_fmt.h"
+#include "status.h"
+
+#include <nanoprintf/nanoprintf.h>
 
 #include <stdarg.h>
-#include <stdio.h>
-
 //========================================================================================
 #define DEBUG_BUF_LOGF_SIZE 128
 //========================================================================================
-void DebugInit(void) {
+void Debug_Init(void) {
     DebugLogger_Init();
     DEBUG_LOGGER_OK("Debug logger init");
 
@@ -24,33 +28,42 @@ void DebugInit(void) {
     DebugLed_Init(DL_TYPE_EXCEPTION);
     DEBUG_LOGGER_OK("Debug exception-led init");
 
-    DebugLed_SetState(DL_TYPE_EXCEPTION, 0);
-    DebugLed_SetState(DL_TYPE_SIGNAL, 0);
+    DebugLed_SetState(DL_TYPE_EXCEPTION, 1);
+    DebugLed_SetState(DL_TYPE_SIGNAL, 1);
+    DebugLed_SetState(DL_TYPE_POWER, 1);
 }
 //----------------------------------------------------------------------------------------
-void DebugLog(const enum Status status, const char* str) {
-    DebugLogger_Print(status, str);
+void Debug_Log(const enum Status status, const char* str) {
     DebugLed_SetStatus(status);
+
+    if(str == NULL)
+        return;
+
+    switch(status) {
+        case STATUS_OK: {
+            DEBUG_LOGGER_OK(str);
+            return;
+        }
+        case STATUS_ERROR: {
+            DEBUG_LOGGER_ERR(str);
+            return;
+        }
+        case STATUS_EXCEPTION: {
+            DEBUG_LOGGER_EXC(str);
+            return;
+        }
+        default: return;
+    }
 }
 //----------------------------------------------------------------------------------------
-void DebugLogf(const enum Status status, const char* fmt, ...) {
+void Debug_Logf(const enum Status status, const char* fmt, ...) {
     char buffer[DEBUG_BUF_LOGF_SIZE];
 
     va_list args;
     va_start(args, fmt);
-    int n = vsnprintf(buffer, sizeof(buffer), fmt, args);
+    (void)npf_vsnprintf(buffer, sizeof buffer, fmt, args);
     va_end(args);
 
-    if(n < 0) {
-        DebugLog(STATUS_EXCEPTION, "Debug log format");
-        return;
-    }
-
-    if((uint32_t)(n) >= sizeof(buffer)) {
-        buffer[sizeof(buffer) - 2] = '~';
-        buffer[sizeof(buffer) - 1] = '\0';
-    }
-
-    DebugLog(status, buffer);
+    Debug_Log(status, buffer);
 }
 //========================================================================================

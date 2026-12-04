@@ -5,3 +5,6 @@
 [submodule "libs/cmsisCore"]
 	path = libs/cmsisCore
 	url = https://github.com/STMicroelectronics/cmsis-core.git
+[submodule "libs/nanoprintf"]
+	path = libs/nanoprintf
+	url = https://github.com/charlesnicholson/nanoprintf.git

@@ -5,7 +5,6 @@
 /CAD/DriverMotor/driver/.history
 compile_commands.json
 /.cache
-/libs
 .clangd
 ._clangd
 src/_old/

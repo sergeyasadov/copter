@@ -5,7 +5,7 @@
 #include "led/signal.h"
 #include "led/exception.h"
 
-#include "../status.h"
+#include "status.h"
 
 
 enum DebugLed_Types {
@@ -32,7 +32,27 @@ enum DebugLed_Types {
 } while(0)
 
 
-__STATIC_FORCEINLINE void DebugLed_Init(const enum DebugLed_Types t) {
+#define STATUS_SWITCH(__status, f_OK, f_ERR, f_EXC) do {\
+    switch(__status) {\
+        case STATUS_OK: {\
+            f_OK;\
+            return;\
+        }\
+        case STATUS_ERROR: {\
+            f_ERR;\
+            return;\
+        }\
+        case STATUS_EXCEPTION: {\
+            f_EXC;\
+            return;\
+        }\
+        default: return;\
+    }\
+} while(0)
+
+
+__STATIC_INLINE void DebugLed_Init(const enum DebugLed_Types t) {
+    RCC->APB2ENR |= RCC_APB2ENR_IOPBEN;
     TYPE_SWITCH(t,
         DL_TYPE_POWER, DebugLed_Power_Init(),
         DL_TYPE_SIGNAL, DebugLed_Signal_Init(),
@@ -41,7 +61,7 @@ __STATIC_FORCEINLINE void DebugLed_Init(const enum DebugLed_Types t) {
 }
 
 
-__STATIC_FORCEINLINE void DebugLed_SetState(const enum DebugLed_Types t, const uint_fast8_t state) {
+__STATIC_INLINE void DebugLed_SetState(const enum DebugLed_Types t, const uint_fast8_t state) {
     TYPE_SWITCH(t,
         DL_TYPE_POWER, STATE_SWITCH(state,
             DebugLed_Power_Off(),
@@ -59,7 +79,7 @@ __STATIC_FORCEINLINE void DebugLed_SetState(const enum DebugLed_Types t, const u
 }
 
 
-__STATIC_FORCEINLINE void DebugLed_SetStatus(const enum Status status) {
+__STATIC_INLINE void DebugLed_SetStatus(const enum Status status) {
     STATUS_SWITCH(
         status,
         {

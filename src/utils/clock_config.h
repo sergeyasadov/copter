@@ -1,25 +1,23 @@
 #ifndef CLOCK_CONFIG_H
 #define CLOCK_CONFIG_H
 
-#include "../defines.h"
+#include <stm32f1xx.h>
+
 
 extern uint32_t SystemCoreClock;
 
-
-__STATIC_INLINE void ClockConfig_8MHz_HSI(void) {
+__STATIC_INLINE void ClockConfig_8MHz_HSI_Init(void) {
     RCC->CR |= RCC_CR_HSION;
     while(!(RCC->CR & RCC_CR_HSIRDY));
 
-    FLASH->ACR &= ~FLASH_ACR_LATENCY;
-    FLASH->ACR |= FLASH_ACR_LATENCY_0;
+    FLASH->ACR = (FLASH->ACR & ~FLASH_ACR_LATENCY) | FLASH_ACR_LATENCY_0;
 
-    RCC->CFGR &= ~(RCC_CFGR_HPRE | RCC_CFGR_PPRE1 | RCC_CFGR_PPRE2);
-    RCC->CFGR |= RCC_CFGR_HPRE_DIV1 | RCC_CFGR_PPRE1_DIV1 | RCC_CFGR_PPRE2_DIV1;
+    RCC->CFGR = (RCC->CFGR & ~(RCC_CFGR_HPRE | RCC_CFGR_PPRE1 | RCC_CFGR_PPRE2))
+                | RCC_CFGR_HPRE_DIV1 | RCC_CFGR_PPRE1_DIV1 | RCC_CFGR_PPRE2_DIV1;
 
     RCC->CR &= ~RCC_CR_PLLON;
 
-    RCC->CFGR &= ~RCC_CFGR_SW;
-    RCC->CFGR |= RCC_CFGR_SW_HSI;
+    RCC->CFGR = (RCC->CFGR & ~RCC_CFGR_SW) | RCC_CFGR_SW_HSI;
     while((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_HSI);
 
     SystemCoreClock = 8000000;
@@ -27,8 +25,8 @@ __STATIC_INLINE void ClockConfig_8MHz_HSI(void) {
 }
 
 
-__STATIC_INLINE int ClockConfig_72MHz_HSE(void) {
-    uint32_t t;
+__STATIC_INLINE int ClockConfig_72MHz_HSE_Init(void) {
+    volatile uint32_t t;
 
     RCC->CR |= RCC_CR_HSEON;
     for(t = 0; t < 200000 && !(RCC->CR & RCC_CR_HSERDY); t++);
@@ -63,7 +61,4 @@ __STATIC_INLINE int ClockConfig_72MHz_HSE(void) {
     return 0;
 }
 
-
-
-
-#endif //
+#endif // CLOCK_CONFIG_H

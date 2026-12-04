@@ -2,6 +2,7 @@
 #define DEBUG_USART2_H
 
 #include "../../defines.h"
+#include "../../iodefs.h"
 
 
 __STATIC_INLINE
@@ -9,11 +10,8 @@ void USART2_Init(void) {
     RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
     RCC->APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_AFIOEN;
 
-    GPIOA->CRL &= ~((0b1111u << (4 * UART_DEBUG_TX)));
-    GPIOA->CRL |= (0b1011u << (4 * UART_DEBUG_TX));
-
-    GPIOA->CRL &= ~((0b1111u << (4 * UART_DEBUG_RX)));
-    GPIOA->CRL |= (0b0100u << (4 * UART_DEBUG_RX));
+    GPIOA->CRL = (GPIOA-> CRL & ~((GPIO_CRL_CNF3 | GPIO_CRL_MODE3) | (GPIO_CRL_CNF2 | GPIO_CRL_MODE2)))
+                | GPIO_CRL_CNF3_0 | (GPIO_CRL_CNF2_1 | GPIO_CRL_MODE2);
 
     USART2->BRR = 0x139; // 115200 baud
 
