@@ -15,7 +15,7 @@ static uint_fast16_t rx_tail = 0;
 static uint_fast8_t crsf_feed_pos = 0;
 static uint_fast8_t crsf_feed_skip = 0;
 //========================================================================================
-__STATIC_INLINE int p_CRSF_Receiver_Feed(struct CRSF_TypeDef* crsf, uint8_t b) {
+__STATIC_INLINE uint32_t p_CRSF_Receiver_Feed(struct CRSF_TypeDef* crsf, uint8_t b) {
     if(crsf_feed_skip) {
         crsf_feed_skip--;
         return 0;

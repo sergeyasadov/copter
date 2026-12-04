@@ -65,6 +65,7 @@
 #define HARDFAULT_CFSR_IACCVIOL_Msk     (1UL << HARDFAULT_CFSR_IACCVIOL_Pos)
 #define HARDFAULT_CFSR_IACCVIOL         HARDFAULT_CFSR_IACCVIOL_Msk
 
+
 static const char* const HARDFAULT_CRASHLOG_CFSR_TEXT[] = {
     "IACCVIOL: Instruction access violation flag",
     "DACCVIOL: Data access violation flag",
@@ -109,67 +110,29 @@ struct HardFault_Info {
     uint32_t MMFAR;
     uint32_t BFAR;
 };
-volatile struct HardFault_Info HARDFAULT_CRASH_REPORT __attribute__((section(".noinit")));
+volatile struct HardFault_Info HARDFAULT_CRASH_REPORT; // __attribute__((section(".noinit")));
 
 
-__attribute__((used)) void HardFault_CrashReport(uint32_t* stack_pointer) {
-    HARDFAULT_CRASH_REPORT.R0 = stack_pointer[0];
-    HARDFAULT_CRASH_REPORT.R1 = stack_pointer[1];
-    HARDFAULT_CRASH_REPORT.R2 = stack_pointer[2];
-    HARDFAULT_CRASH_REPORT.R3 = stack_pointer[3];
-    HARDFAULT_CRASH_REPORT.R12 = stack_pointer[4];
-    HARDFAULT_CRASH_REPORT.LR = stack_pointer[5];
-    HARDFAULT_CRASH_REPORT.PC = stack_pointer[6];
-    HARDFAULT_CRASH_REPORT.PSR = stack_pointer[7];
-    HARDFAULT_CRASH_REPORT.CFSR = SCB->CFSR;
-    HARDFAULT_CRASH_REPORT.HFSR = SCB->HFSR;
-    HARDFAULT_CRASH_REPORT.MMFAR = SCB->MMFAR;
-    HARDFAULT_CRASH_REPORT.BFAR = SCB->BFAR;
-
-    HARDFAULT_CRASH_REPORT.flag = HARDFAULT_DETECT_FLAG;
-
-    GPIOB->ODR = 0;
-    DebugLed_Exception_On();
-
-    for(volatile uint32_t t0 = 0; t0 < 5; t0++) {
-        DebugLed_Exception_Toggle();
-
-        for(volatile uint32_t t = 0; t < 1000000; t++) { __NOP(); }
-    }
-
-    NVIC_SystemReset();
-}
-
-
-__attribute__((naked, used)) void HardFault_Handler(void) {
-    __ASM volatile (
-        " TST LR, #4                                 \n"
-        " ITE EQ                                     \n"
-        " MRSEQ R0, MSP                              \n"
-        " MRSNE R0, PSP                              \n"
-        " LDR R1, =HardFault_CrashReport             \n"
-        " BX R1                                      \n"
-    );
-}
-
-
-__STATIC_INLINE void HardFault_CFSR(void) {
+__attribute__((used))
+static inline void HardFault_CFSR(void) {
     for(uint32_t i = 0; i < 32; i++) {
         if(HARDFAULT_CRASH_REPORT.CFSR & (1UL << i)) {
-            DebugLog(STATUS_EXCEPTION, HARDFAULT_CRASHLOG_CFSR_TEXT[i]);
+            Debug_Log(STATUS_EXCEPTION, HARDFAULT_CRASHLOG_CFSR_TEXT[i]);
         }
     }
 }
 
 
-__STATIC_INLINE void HardFault_Log(void) {
+
+__attribute__((used))
+static inline void HardFault_Log(void) {
     if(HARDFAULT_CRASH_REPORT.flag != HARDFAULT_DETECT_FLAG) {
         return;
     }
 
     HARDFAULT_CRASH_REPORT.flag = 0;
 
-    DebugLogf(STATUS_EXCEPTION,
+    Debug_Logf(STATUS_EXCEPTION,
         "R0=%08"PRIX32
         " R1=%08"PRIX32
         " R2=%08"PRIX32
@@ -188,7 +151,7 @@ __STATIC_INLINE void HardFault_Log(void) {
         HARDFAULT_CRASH_REPORT.PSR
     );
 
-    DebugLogf(STATUS_EXCEPTION,
+    Debug_Logf(STATUS_EXCEPTION,
         "CFSR=%08"PRIX32
         " HFSR=%08"PRIX32
         " BFAR=%08"PRIX32
@@ -200,6 +163,48 @@ __STATIC_INLINE void HardFault_Log(void) {
     );
 
     HardFault_CFSR();
+}
+
+
+__attribute__((used))
+static void HardFault_CrashReport(uint32_t* stack_pointer) {
+    HARDFAULT_CRASH_REPORT.R0 = stack_pointer[0];
+    HARDFAULT_CRASH_REPORT.R1 = stack_pointer[1];
+    HARDFAULT_CRASH_REPORT.R2 = stack_pointer[2];
+    HARDFAULT_CRASH_REPORT.R3 = stack_pointer[3];
+    HARDFAULT_CRASH_REPORT.R12 = stack_pointer[4];
+    HARDFAULT_CRASH_REPORT.LR = stack_pointer[5];
+    HARDFAULT_CRASH_REPORT.PC = stack_pointer[6];
+    HARDFAULT_CRASH_REPORT.PSR = stack_pointer[7];
+    HARDFAULT_CRASH_REPORT.CFSR = SCB->CFSR;
+    HARDFAULT_CRASH_REPORT.HFSR = SCB->HFSR;
+    HARDFAULT_CRASH_REPORT.MMFAR = SCB->MMFAR;
+    HARDFAULT_CRASH_REPORT.BFAR = SCB->BFAR;
+
+    HARDFAULT_CRASH_REPORT.flag = HARDFAULT_DETECT_FLAG;
+
+    GPIOB->ODR = 0;
+    Debug_Init();
+
+    for(volatile uint32_t t0 = 0; t0 < 5; t0++) {
+        HardFault_Log();
+
+        for(volatile uint32_t t = 0; t < 1000000; t++) { __NOP(); }
+    }
+
+    // NVIC_SystemReset();
+}
+
+
+__attribute__((naked, used)) void HardFault_Handler(void) {
+    __ASM volatile (
+        " TST LR, #4                                 \n"
+        " ITE EQ                                     \n"
+        " MRSEQ R0, MSP                              \n"
+        " MRSNE R0, PSP                              \n"
+        " LDR R1, =HardFault_CrashReport             \n"
+        " BX R1                                      \n"
+    );
 }
 
 

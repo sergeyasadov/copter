@@ -44,14 +44,14 @@ __STATIC_INLINE void TIM1_Channel2_Init(void) {
 
 
 __STATIC_INLINE void TIM1_Channel3_Init(void) {
-    TIM1->CCMR2 = (TIM1->CCMR1 & ~TIM_CCMR2_OC3M)
+    TIM1->CCMR2 = (TIM1->CCMR2 & ~TIM_CCMR2_OC3M)
                 | TIM_CCMR2_OC3M_2 | TIM_CCMR2_OC3M_1
                 | TIM_CCMR2_OC3PE;
 }
 
 
 __STATIC_INLINE void TIM1_Channel4_Init(void) {
-    TIM1->CCMR2 = (TIM1->CCMR1 & ~TIM_CCMR2_OC4M)
+    TIM1->CCMR2 = (TIM1->CCMR2 & ~TIM_CCMR2_OC4M)
                 | TIM_CCMR2_OC4M_2 | TIM_CCMR2_OC4M_1
                 | TIM_CCMR2_OC4PE;
 }
@@ -84,7 +84,7 @@ __STATIC_INLINE void TIM1_Init(void) {
 }
 
 
-#define TIM_CCRx_Set(x) case (x) : { TIM1->CCR##x = (TIM1->ARR + 1) * val / 100; return; }
+#define TIM_CCRx_Set(x) case (x) : { TIM1->CCR##x = (uint32_t)val * 10UL; return; }
 
 __STATIC_INLINE void TIM1_CH_Set(uint_fast8_t ch, uint_fast8_t val) {
     if(val > 100)

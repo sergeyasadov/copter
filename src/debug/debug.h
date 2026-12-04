@@ -6,9 +6,9 @@
 
 void Debug_Init(void);
 
-void DebugLog(const enum Status, const char* str);
+void Debug_Log(const enum Status, const char* str);
 
-void DebugLogf(const enum Status, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+void Debug_Logf(const enum Status, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
 
 
 #define DEBUG_LOG_OK(str) DebugLog(STATUS_OK, str);

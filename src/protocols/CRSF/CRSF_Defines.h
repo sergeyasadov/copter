@@ -15,6 +15,9 @@
 #define CRSF_OFFSET__TYPE 2u
 #define CRSF_OFFSET__PAYLOAD 3u
 #define CRSF_DATA_SIZE 16
+#define CRSF_MAX_VALUE 1811
+#define CRSF_MIN_VALUE 172
+#define CRSF_MID_VALUE (uint32_t)(((CRSF_MAX_VALUE) + (CRSF_MIN_VALUE)) / (2UL))
 
 
 struct CRSF_TypeDef {

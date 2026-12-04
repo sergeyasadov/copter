@@ -45,9 +45,9 @@ __STATIC_INLINE void I2C2_Init(void) {
 
     I2C2_GPIO_Init();
 
-    I2C2->CR2 = 36u;
-    I2C2->CCR = I2C_CCR_FS | 30u;
-    I2C2->TRISE = 11u;
+    I2C2->CR2 = 36UL;
+    I2C2->CCR = I2C_CCR_FS | 30UL;
+    I2C2->TRISE = 11UL;
     I2C2->OAR1 = 1UL << 14UL;
     I2C2->CR1 = I2C_CR1_PE;
 }

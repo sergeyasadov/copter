@@ -33,8 +33,12 @@ void Debug_Init(void) {
     DebugLed_SetState(DL_TYPE_POWER, 1);
 }
 //----------------------------------------------------------------------------------------
-void DebugLog(const enum Status status, const char* str) {
+void Debug_Log(const enum Status status, const char* str) {
     DebugLed_SetStatus(status);
+
+    if(str == NULL)
+        return;
+
     switch(status) {
         case STATUS_OK: {
             DEBUG_LOGGER_OK(str);
@@ -52,7 +56,7 @@ void DebugLog(const enum Status status, const char* str) {
     }
 }
 //----------------------------------------------------------------------------------------
-void DebugLogf(const enum Status status, const char* fmt, ...) {
+void Debug_Logf(const enum Status status, const char* fmt, ...) {
     char buffer[DEBUG_BUF_LOGF_SIZE];
 
     va_list args;
@@ -60,6 +64,6 @@ void DebugLogf(const enum Status status, const char* fmt, ...) {
     (void)npf_vsnprintf(buffer, sizeof buffer, fmt, args);
     va_end(args);
 
-    DebugLog(status, buffer);
+    Debug_Log(status, buffer);
 }
 //========================================================================================

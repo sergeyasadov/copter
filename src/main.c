@@ -1,31 +1,28 @@
-#include "debug/status.h"
 #include "defines.h"
+#include "status.h"
+#include "asserts.h"
+
 // #include "drivers/MPU9250/MPU9250.h"
 #include "drivers/motor/motor.h"
 #include "drivers/CRSF/CRSF_Receiver.h"
-// #include "asserts.h"
 #include "protocols/CRSF/CRSF.h"
 #include "protocols/CRSF/CRSF_Defines.h"
-#include "utils/clock_config.h"
-#include "debug/debug_led.h"
+#include "debug/debug.h"
+#include "debug/status.h"
 #include "utils/delay.h"
-#include "status.h"
+#include "utils/clock_config.h"
 // #include "utils/timers/TON/TON.h"
 
-
 #include <stdint.h>
+#include <stddef.h>
 
 
 __NO_RETURN
 int main(void) {
-    DebugLed_Init(DL_TYPE_POWER);
     (void)ClockConfig_72MHz_HSE_Init();
     DelayMs(1024);
 
-    DebugLed_Init(DL_TYPE_EXCEPTION);
-    DebugLed_Init(DL_TYPE_SIGNAL);
-
-    // Debug_Init();
+    Debug_Init();
 
     struct CRSF_TypeDef crsf;
     CRSF_Receiver_Init(&crsf);
@@ -33,10 +30,9 @@ int main(void) {
     struct Motor_TypeDef motor;
     Motor_Init(&motor);
 
-
-    while (1) {
+    while(1) {
         if(CRSF_Receiver_Read(&crsf)) {
-            DebugLed_SetStatus(STATUS_OK);
+            Debug_Log(STATUS_OK, NULL);
 
             CRSF_DecodeChannels(&crsf);
 
@@ -55,7 +51,6 @@ int main(void) {
             motor.value[1] = (uint8_t)CLAMP(throttle - roll + pitch + yaw, 0, 100);
             motor.value[0] = (uint8_t)CLAMP(throttle + roll + pitch - yaw, 0, 100);
             motor.value[3] = (uint8_t)CLAMP(throttle + roll - pitch + yaw, 0, 100);
-
 
             // DebugLogf(STATUS_OK, "%u\t%u\t%u\t%u\t\t%u\t%u\t%u\t%u",
             //     motor.value[0],
@@ -82,7 +77,8 @@ int main(void) {
 
 
 
-// // volatile uint32_t* __RESTRICT const SOFTREBOOT = (volatile uint32_t*)(0x20004FFC);
+// volatile uint32_t* __RESTRICT const SOFTREBOOT = (volatile uint32_t*)(0x20004FFC);
+
 //
 //
 // int main(void) {
