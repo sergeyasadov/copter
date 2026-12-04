@@ -3,7 +3,7 @@
 #include "../../protocols/CRSF/CRSF_Defines.h"
 #include "../../protocols/CRSF/CRSF.h"
 #include "../../defines.h"
-#include "../../iodefs.h"
+#include "../../iodefs.hpp"
 #include "../../status.h"
 
 #include <string.h>

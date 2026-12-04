@@ -2,7 +2,7 @@
 #define DEBUG_USART2_H
 
 #include "../../defines.h"
-#include "../../iodefs.h"
+#include "../../iodefs.hpp"
 
 
 __STATIC_INLINE

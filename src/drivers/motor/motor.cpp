@@ -1,16 +1,21 @@
-#include "motor.h"
+#include "motor.hpp"
 #include "TIM1.h"
+#include <cstddef>
 
 
-void Motor_Init(struct Motor_TypeDef* m) {
+
+namespace Driver {
+
+
+void Motor::Init(Motor::TypeDef* m) {
     TIM1_GPIO_Init();
     TIM1_Init();
 
-    Motor_Reset(m);
+    Motor::Reset(m);
 }
 
 
-void Motor_Update(const struct Motor_TypeDef* m) {
+void Motor::Update(const Motor::TypeDef* m) {
     for(uint_fast8_t i = 0; i < 4; i++) {
         TIM1_CH_Set(i, m->value[i]);
     }
@@ -22,7 +27,9 @@ void Motor_Write(const uint_fast8_t n, const uint_fast8_t val) {
 }
 
 
-void Motor_Reset(struct Motor_TypeDef* m) {
-    *m = (struct Motor_TypeDef){0};
-    Motor_Update(m);
+void Motor::Reset(Motor::TypeDef* m) {
+    *m = {0};
+    Motor::Update(m);
+}
+
 }

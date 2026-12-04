@@ -2,7 +2,7 @@
 #define DEBUG_LED_SIGNAL_H
 
 #include "../../defines.h"
-#include "../../iodefs.h"
+#include "../../iodefs.hpp"
 
 
 __STATIC_FORCEINLINE void DebugLed_Signal_Init(void) {

@@ -4,6 +4,9 @@
 
 #include "../../defines.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 __STATIC_INLINE void TIM1_GPIO_Channel1_Init(void) {
     GPIOA->CRH = (GPIOA->CRH & ~(GPIO_CRH_CNF8 | GPIO_CRH_MODE8))
@@ -99,7 +102,8 @@ __STATIC_INLINE void TIM1_CH_Set(uint_fast8_t ch, uint_fast8_t val) {
     }
 }
 
-
-
+#ifdef __cplusplus
+}
+#endif
 
 #endif // TIMER1_H
