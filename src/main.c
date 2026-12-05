@@ -11,13 +11,13 @@
 #include "debug/status.h"
 #include "utils/delay.h"
 #include "utils/clock_config.h"
+#include "utils/mmath.h"
 // #include "utils/timers/TON/TON.h"
 
 #include <stdint.h>
 #include <stddef.h>
 
 
-__NO_RETURN
 int main(void) {
     (void)ClockConfig_72MHz_HSE_Init();
     DelayMs(1024);
