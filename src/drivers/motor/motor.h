@@ -18,8 +18,6 @@ struct Motor_TypeDef {
 
 void Motor_Init(struct Motor_TypeDef*);
 
-void Motor_Set(const struct Motor_TypeDef*);
-
 void Motor_Update(const struct Motor_TypeDef*);
 
 void Motor_Write(const uint_fast8_t n, const uint_fast8_t val);

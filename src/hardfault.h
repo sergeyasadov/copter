@@ -191,8 +191,6 @@ static void HardFault_CrashReport(uint32_t* stack_pointer) {
 
         for(volatile uint32_t t = 0; t < 1000000; t++) { __NOP(); }
     }
-
-    // NVIC_SystemReset();
 }
 
 
