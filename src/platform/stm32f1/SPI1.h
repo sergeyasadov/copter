@@ -1,9 +1,8 @@
-#ifndef SPI1_H
-#define SPI1_H
+#ifndef PLATFORM_STM32F1_SPI1_H
+#define PLATFORM_STM32F1_SPI1_H
 
 #include "../../defines.h"
 #include "../../iodefs.h"
-#include "../../debug/debug.h"
 
 
 enum SPI1_BaudRate {
@@ -53,8 +52,6 @@ __STATIC_INLINE void SPI1_GPIO_Init(void) {
         (GPIO_CRL_CNF7_1 | GPIO_CRL_MODE7) |    // PA7 MOSI: AF push-pull
         (GPIO_CRL_CNF0_0)                       // PA0 INT:  floating input
     );
-
-    DebugLog(STATUS_OK, "SPI1 GPIO Init");
 }
 
 
@@ -68,7 +65,6 @@ __STATIC_INLINE void SPI1_Init(void) {
                | SPI_CR1_BR_0 | SPI_CR1_BR_1 | SPI_CR1_BR_2; // low frq
 
     SPI1->CR1 |= SPI_CR1_SPE;
-    DebugLog(STATUS_OK, "SPI1 Init");
 }
 
 
@@ -87,4 +83,4 @@ __STATIC_INLINE uint8_t SPI1_Transfer(const uint8_t data) {
 
 
 
-#endif // SPI1_H
+#endif // PLATFORM_STM32F1_SPI1_H

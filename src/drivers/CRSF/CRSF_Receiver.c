@@ -1,5 +1,6 @@
 #include "CRSF_Receiver.h"
 
+#include "../../platform/stm32f1/UART1.h"
 #include "../../protocols/CRSF/CRSF_Defines.h"
 #include "../../protocols/CRSF/CRSF.h"
 #include "../../defines.h"
@@ -55,25 +56,7 @@ __STATIC_INLINE uint32_t p_CRSF_Receiver_Feed(struct CRSF_TypeDef* crsf, uint8_t
 }
 //========================================================================================
 void CRSF_Receiver_Init(struct CRSF_TypeDef* crsf) {
-    RCC->AHBENR |= RCC_AHBENR_DMA1EN;
-    RCC->APB2ENR |= RCC_APB2ENR_USART1EN | RCC_APB2ENR_IOPBEN | RCC_APB2ENR_AFIOEN;
-
-    AFIO->MAPR |= AFIO_MAPR_USART1_REMAP;
-
-    DMA1_Channel5->CCR &= ~DMA_CCR_EN;
-    DMA1_Channel5->CCR |= DMA_CCR_CIRC | DMA_CCR_MINC;
-    DMA1_Channel5->CPAR = (uint32_t)&(USART1->DR);
-    DMA1_Channel5->CMAR = (uint32_t)crsf_rx_buffer;
-    DMA1_Channel5->CNDTR = CRSF_BUFFER_SIZE;
-    DMA1_Channel5->CCR |= DMA_CCR_EN;
-
-    GPIOB->CRL = (GPIOB->CRL & ~((GPIO_CRL_CNF6 | GPIO_CRL_MODE6) | (GPIO_CRL_CNF7 | GPIO_CRL_MODE7)))
-                | (GPIO_CRL_CNF6_1 | GPIO_CRL_MODE6) | (GPIO_CRL_CNF7_0);
-
-    USART1->BRR = 0xAB;
-
-    USART1->CR1 |= USART_CR1_UE | USART_CR1_RE;
-    USART1->CR3 |= USART_CR3_DMAR;
+    UART2_RX_Init(crsf_rx_buffer);
 
     crsf->len = 0;
 
@@ -91,9 +74,7 @@ void CRSF_Receiver_Init(struct CRSF_TypeDef* crsf) {
 }
 //----------------------------------------------------------------------------------------
 uint32_t CRSF_Receiver_Read(struct CRSF_TypeDef* crsf) {
-    uint_fast16_t head = (CRSF_BUFFER_SIZE - DMA1_Channel5->CNDTR) & CRSF_MASK;
-
-    while(rx_tail != head) {
+    while(UART1_RX_TryReadByte(&rx_tail)) {
         const uint8_t b = crsf_rx_buffer[rx_tail];
         rx_tail = (rx_tail + 1u) & CRSF_MASK;
         if(p_CRSF_Receiver_Feed(crsf, b)) {

@@ -1,5 +1,5 @@
-#ifndef TIMER1_H
-#define TIMER1_H
+#ifndef PLATFORM_STM32F1_TIMER1_H
+#define PLATFORM_STM32F1_TIMER1_H
 
 
 #include "../../defines.h"
@@ -102,4 +102,4 @@ __STATIC_INLINE void TIM1_CH_Set(uint_fast8_t ch, uint_fast8_t val) {
 
 
 
-#endif // TIMER1_H
+#endif // PLATFORM_STM32F1_TIMER1_H

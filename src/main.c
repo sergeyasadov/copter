@@ -42,10 +42,10 @@ int main(void) {
             crsf.data[3] = (uint8_t)LINTERP(crsf.data[3], 172, 1811, 0, 100);
 
             const int32_t throttle = crsf.data[2];
-            const int32_t roll    = (int32_t)crsf.data[0] - 50;
-            const int32_t pitch   = (int32_t)crsf.data[1] - 50;
-            const int32_t yaw     = (int32_t)crsf.data[3] - 50;
-            const int32_t checkout = LINTERP(crsf.data[4], 172, 1811, 0, 100);
+            const int32_t roll     = (int32_t)crsf.data[0] - 50;
+            const int32_t pitch    = (int32_t)crsf.data[1] - 50;
+            const int32_t yaw      = (int32_t)crsf.data[3] - 50;
+            const int32_t armed    = LINTERP(crsf.data[4], 172, 1811, 0, 100);
 
             motor.value[2] = (uint8_t)CLAMP(throttle - roll - pitch - yaw, 0, 100);
             motor.value[1] = (uint8_t)CLAMP(throttle - roll + pitch + yaw, 0, 100);
@@ -63,7 +63,7 @@ int main(void) {
             //     crsf.data[3]
             // );
 
-            if(checkout == 50) {
+            if(armed > 50) {
                 Motor_Reset(&motor);
             }
             else {

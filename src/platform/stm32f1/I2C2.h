@@ -1,5 +1,5 @@
-#ifndef MPU9250_I2C2_H
-#define MPU9250_I2C2_H
+#ifndef PLATFORM_STM32F1_I2C2_H
+#define PLATFORM_STM32F1_I2C2_H
 
 
 #include "../../defines.h"
@@ -53,4 +53,4 @@ __STATIC_INLINE void I2C2_Init(void) {
 }
 
 
-#endif // MPU9250_I2C2_H
+#endif // PLATFORM_STM32F1_I2C2_H

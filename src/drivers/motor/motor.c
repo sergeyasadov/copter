@@ -1,5 +1,6 @@
 #include "motor.h"
-#include "TIM1.h"
+
+#include "../../platform/stm32f1/TIM1.h"
 
 
 void Motor_Init(struct Motor_TypeDef* m) {
