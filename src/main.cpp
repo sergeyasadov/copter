@@ -1,75 +1,58 @@
-#include "defines.h"
-#include "asserts.h"
+#include "defines.hpp"
 
 // #include "drivers/MPU9250/MPU9250.h"
 #include "drivers/motor/motor.hpp"
-// #include "drivers/CRSF/CRSF_Receiver.h"
-// #include "protocols/CRSF/CRSF.h"
-// #include "protocols/CRSF/CRSF_Defines.h"
+#include "drivers/CRSF/CRSF_Receiver.hpp"
+#include "protocols/CRSF/CRSF.hpp"
+#include "protocols/CRSF/CRSF_Defines.hpp"
 // #include "debug/debug.h"
 // #include "debug/status.h"
 #include "utils/delay.hpp"
 #include "utils/clock_config.hpp"
+#include "utils/math.hpp"
 // #include "utils/timers/TON/TON.h"
 
 #include <cstdint>
 #include <cstddef>
+#include <algorithm>
 
 
 int main(void) {
     System::ClockConfig::Init::HSE_72MHz();
     Utils::Delay::Ms(1024);
 
-//     Debug_Init();
-//
-//     struct CRSF_TypeDef crsf;
-//     CRSF_Receiver_Init(&crsf);
-//
-    Driver::Motor::TypeDef motor;
-    Driver::Motor::Init(&motor);
+    // Debug_Init();
+
+    auto crsf_receiver = Driver::CRSF::Receiver();
+    auto motor = Driver::Motor();
 
     while(1) {
-//         if(CRSF_Receiver_Read(&crsf)) {
-//             Debug_Log(STATUS_OK, NULL);
-//
-//             CRSF_DecodeChannels(&crsf);
-//
-//             crsf.data[0] = (uint8_t)LINTERP(crsf.data[0], 172, 1811, 0, 100);
-//             crsf.data[1] = (uint8_t)LINTERP(crsf.data[1], 172, 1811, 0, 100);
-//             crsf.data[2] = (uint8_t)LINTERP(crsf.data[2], 172, 1811, 0, 100);
-//             crsf.data[3] = (uint8_t)LINTERP(crsf.data[3], 172, 1811, 0, 100);
-//
-//             const int32_t throttle = crsf.data[2];
-//             const int32_t roll    = (int32_t)crsf.data[0] - 50;
-//             const int32_t pitch   = (int32_t)crsf.data[1] - 50;
-//             const int32_t yaw     = (int32_t)crsf.data[3] - 50;
-//             const int32_t checkout = LINTERP(crsf.data[4], 172, 1811, 0, 100);
-//
-//             motor.value[2] = (uint8_t)CLAMP(throttle - roll - pitch - yaw, 0, 100);
-//             motor.value[1] = (uint8_t)CLAMP(throttle - roll + pitch + yaw, 0, 100);
-//             motor.value[0] = (uint8_t)CLAMP(throttle + roll + pitch - yaw, 0, 100);
-//             motor.value[3] = (uint8_t)CLAMP(throttle + roll - pitch + yaw, 0, 100);
-//
-//             // DebugLogf(STATUS_OK, "%u\t%u\t%u\t%u\t\t%u\t%u\t%u\t%u",
-//             //     motor.value[0],
-//             //     motor.value[1],
-//             //     motor.value[2],
-//             //     motor.value[3],
-//             //     crsf.data[0],
-//             //     crsf.data[1],
-//             //     crsf.data[2],
-//             //     crsf.data[3]
-//             // );
-//
-//             if(checkout == 50) {
-//                 Motor_Reset(&motor);
-//             }
-//             else {
-//                 Motor_Update(&motor);
-//             }
-//
-//
-//         }
+        if(crsf_receiver.read()) {
+            const auto& crsf_protocol = crsf_receiver.protocol();
+            const auto& motors_values = crsf_protocol.ConvertChannels();
+
+            // Debug_Log(STATUS_OK, NULL);
+
+            // DebugLogf(STATUS_OK, "%u\t%u\t%u\t%u\t\t%u\t%u\t%u\t%u",
+            //     motor.value[0],
+            //     motor.value[1],
+            //     motor.value[2],
+            //     motor.value[3],
+            //     crsf.data[0],
+            //     crsf.data[1],
+            //     crsf.data[2],
+            //     crsf.data[3]
+            // );
+
+            if(crsf_protocol.is_armed()) {
+                motor.reset();
+            }
+            else {
+                motor.update(motors_values);
+            }
+
+
+        }
     }
 }
 

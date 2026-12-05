@@ -1,7 +1,7 @@
 #ifndef DEBUG_USART2_H
 #define DEBUG_USART2_H
 
-#include "../../defines.h"
+#include "../../defines.hpp"
 #include "../../iodefs.hpp"
 
 

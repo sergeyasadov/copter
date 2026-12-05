@@ -1,33 +1,33 @@
-#ifndef MOTOR_H
-#define MOTOR_H
-
+#pragma  once
 
 #include <cstdint>
+#include <concepts>
+#include <span>
 
-namespace Driver::Motor {
 
-    enum class State {
-        IDLE,
-        OFF,
-        ON
+namespace Driver {
+
+    template <auto Value, auto Min, auto Max>
+    concept InRange = (Value >= Min && Value <= Max);
+
+    struct Motor {
+        enum class State {
+            IDLE,
+            OFF,
+            ON
+        };
+
+        explicit Motor() noexcept;
+
+        template<std::uint32_t Channel>
+            requires InRange<Channel, 0, 3>
+        void set(std::uint_fast8_t) noexcept;
+
+        void reset() noexcept;
+
+        void update(std::span<const std::uint_fast8_t> values) noexcept;
     };
-
-
-    struct TypeDef {
-        uint8_t value[4];
-    };
-
-
-    void Init(Motor::TypeDef*);
-
-    void Set(const Motor::TypeDef*);
-
-    void Update(const Motor::TypeDef*);
-
-    void Write(const std::uint_fast8_t n, const std::uint_fast8_t val);
-
-    void Reset(Motor::TypeDef*);
 
 }
 
-#endif // MOTOR_H
+#include "motor.tpp"

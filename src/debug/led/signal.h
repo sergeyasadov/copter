@@ -1,7 +1,7 @@
 #ifndef DEBUG_LED_SIGNAL_H
 #define DEBUG_LED_SIGNAL_H
 
-#include "../../defines.h"
+#include "../../defines.hpp"
 #include "../../iodefs.hpp"
 
 
