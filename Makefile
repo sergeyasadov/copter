@@ -60,10 +60,10 @@ COMPILERFLAGS += -Wenum-conversion
 COMPILERFLAGS += -Wlogical-op
 COMPILERFLAGS += -Wduplicated-cond
 COMPILERFLAGS += -Wduplicated-branches
-COMPILERFLAGS += -Wjump-misses-init
+# COMPILERFLAGS += -Wjump-misses-init
 COMPILERFLAGS += -Winfinite-recursion
-COMPILERFLAGS += -Wstrict-prototypes
-COMPILERFLAGS += -Wbad-function-cast
+# COMPILERFLAGS += -Wstrict-prototypes
+# COMPILERFLAGS += -Wbad-function-cast
 COMPILERFLAGS += -Wcast-function-type
 COMPILERFLAGS += -Wcast-align=strict
 COMPILERFLAGS += -Wcast-qual
@@ -75,7 +75,7 @@ COMPILERFLAGS += -Wstack-usage=1024
 COMPILERFLAGS += -Warray-bounds=2
 COMPILERFLAGS += -Warray-parameter=2
 COMPILERFLAGS += -Wnull-dereference
-COMPILERFLAGS += -Wreturn-local-addr
+# COMPILERFLAGS += -Wreturn-local-addr
 COMPILERFLAGS += -Wshift-overflow=2
 COMPILERFLAGS += -Wshift-negative-value
 COMPILERFLAGS += -flto
@@ -107,8 +107,11 @@ LDFLAGS += -Wl,-Map=firmware.map,--cref
 
 
 # FILES
-SOURCES := $(shell find $(SOURCE_PATH) -name '*.c')
-OBJECTS := $(patsubst $(SOURCE_PATH)/%.c, $(BUILD_PATH)/%.o, $(SOURCES))
+C_SOURCES := $(shell find $(SOURCE_PATH) -name '*.c')
+CPP_SOURCES := $(shell find $(SOURCE_PATH) -name '*.cpp')
+
+OBJECTS := $(patsubst $(SOURCE_PATH)/%.c, $(BUILD_PATH)/%.o, $(C_SOURCES))
+OBJECTS += $(patsubst $(SOURCE_PATH)/%.cpp, $(BUILD_PATH)/%.o, $(CPP_SOURCES))
 DEPS := $(OBJECTS:.o=.d) $(NEEDED_OBJ_FILES:.o=.d)
 
 all: $(BIN_PATH)/$(MAIN_FILE).bin
@@ -134,9 +137,9 @@ $(BUILD_PATH)/%.o: $(SOURCE_PATH)/%.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 	$(CC) -S $(CFLAGS) -o $(@:.o=.s) $<
 
-# $(BUILD_PATH)/%.o: $(SOURCE_PATH)/%.cpp
-# 	@mkdir -p $(BUILD_PATH)
-# 	$(CXX) $(CXXFLAGS) -c -o $@ $<
+$(BUILD_PATH)/%.o: $(SOURCE_PATH)/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
 -include $(DEPS)
 

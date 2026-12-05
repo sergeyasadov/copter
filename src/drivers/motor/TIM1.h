@@ -2,8 +2,13 @@
 #define TIMER1_H
 
 
-#include "../../defines.h"
+#include "../../defines.hpp"
 
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 __STATIC_INLINE void TIM1_GPIO_Channel1_Init(void) {
     GPIOA->CRH = (GPIOA->CRH & ~(GPIO_CRH_CNF8 | GPIO_CRH_MODE8))
@@ -86,7 +91,8 @@ __STATIC_INLINE void TIM1_Init(void) {
 
 #define TIM_CCRx_Set(x) case (x) : { TIM1->CCR##x = (uint32_t)val * 10UL; return; }
 
-__STATIC_INLINE void TIM1_CH_Set(uint_fast8_t ch, uint_fast8_t val) {
+
+static void TIM1_CH_Set(uint_fast8_t ch, uint_fast8_t val) {
     if(val > 100)
         val = 100;
 
@@ -99,7 +105,8 @@ __STATIC_INLINE void TIM1_CH_Set(uint_fast8_t ch, uint_fast8_t val) {
     }
 }
 
-
-
+#ifdef __cplusplus
+}
+#endif
 
 #endif // TIMER1_H

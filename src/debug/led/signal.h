@@ -1,8 +1,8 @@
 #ifndef DEBUG_LED_SIGNAL_H
 #define DEBUG_LED_SIGNAL_H
 
-#include "../../defines.h"
-#include "../../iodefs.h"
+#include "../../defines.hpp"
+#include "../../iodefs.hpp"
 
 
 __STATIC_FORCEINLINE void DebugLed_Signal_Init(void) {

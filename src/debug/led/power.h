@@ -1,8 +1,8 @@
 #ifndef DEBUG_LED_POWER_H
 #define DEBUG_LED_POWER_H
 
-#include "../../defines.h"
-#include "../../iodefs.h"
+#include "../../defines.hpp"
+#include "../../iodefs.hpp"
 
 
 __STATIC_FORCEINLINE void DebugLed_Power_Init(void) {

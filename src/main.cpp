@@ -1,56 +1,37 @@
-#include "defines.h"
-#include "status.h"
-#include "asserts.h"
+#include "defines.hpp"
 
 // #include "drivers/MPU9250/MPU9250.h"
-#include "drivers/motor/motor.h"
-#include "drivers/CRSF/CRSF_Receiver.h"
-#include "protocols/CRSF/CRSF.h"
-#include "protocols/CRSF/CRSF_Defines.h"
-#include "debug/debug.h"
-#include "debug/status.h"
-#include "utils/delay.h"
-#include "utils/clock_config.h"
+#include "drivers/motor/motor.hpp"
+#include "drivers/CRSF/CRSF_Receiver.hpp"
+#include "protocols/CRSF/CRSF.hpp"
+#include "protocols/CRSF/CRSF_Defines.hpp"
+// #include "debug/debug.h"
+// #include "debug/status.h"
+#include "utils/delay.hpp"
+#include "utils/clock_config.hpp"
+#include "utils/math.hpp"
 // #include "utils/timers/TON/TON.h"
 
-#include <stdint.h>
-#include <stddef.h>
+#include <cstdint>
+#include <cstddef>
+#include <algorithm>
 
 
-__NO_RETURN
 int main(void) {
-    (void)ClockConfig_72MHz_HSE_Init();
-    DelayMs(1024);
+    System::ClockConfig::Init::HSE_72MHz();
+    Utils::Delay::Ms(1024);
 
-    Debug_Init();
+    // Debug_Init();
 
-    struct CRSF_TypeDef crsf;
-    CRSF_Receiver_Init(&crsf);
-
-    struct Motor_TypeDef motor;
-    Motor_Init(&motor);
+    auto crsf_receiver = Driver::CRSF::Receiver();
+    auto motor = Driver::Motor();
 
     while(1) {
-        if(CRSF_Receiver_Read(&crsf)) {
-            Debug_Log(STATUS_OK, NULL);
+        if(crsf_receiver.read()) {
+            const auto& crsf_protocol = crsf_receiver.protocol();
+            const auto& motors_values = crsf_protocol.ConvertChannels();
 
-            CRSF_DecodeChannels(&crsf);
-
-            crsf.data[0] = (uint8_t)LINTERP(crsf.data[0], 172, 1811, 0, 100);
-            crsf.data[1] = (uint8_t)LINTERP(crsf.data[1], 172, 1811, 0, 100);
-            crsf.data[2] = (uint8_t)LINTERP(crsf.data[2], 172, 1811, 0, 100);
-            crsf.data[3] = (uint8_t)LINTERP(crsf.data[3], 172, 1811, 0, 100);
-
-            const int32_t throttle = crsf.data[2];
-            const int32_t roll    = (int32_t)crsf.data[0] - 50;
-            const int32_t pitch   = (int32_t)crsf.data[1] - 50;
-            const int32_t yaw     = (int32_t)crsf.data[3] - 50;
-            const int32_t checkout = LINTERP(crsf.data[4], 172, 1811, 0, 100);
-
-            motor.value[2] = (uint8_t)CLAMP(throttle - roll - pitch - yaw, 0, 100);
-            motor.value[1] = (uint8_t)CLAMP(throttle - roll + pitch + yaw, 0, 100);
-            motor.value[0] = (uint8_t)CLAMP(throttle + roll + pitch - yaw, 0, 100);
-            motor.value[3] = (uint8_t)CLAMP(throttle + roll - pitch + yaw, 0, 100);
+            // Debug_Log(STATUS_OK, NULL);
 
             // DebugLogf(STATUS_OK, "%u\t%u\t%u\t%u\t\t%u\t%u\t%u\t%u",
             //     motor.value[0],
@@ -63,11 +44,11 @@ int main(void) {
             //     crsf.data[3]
             // );
 
-            if(checkout == 50) {
-                Motor_Reset(&motor);
+            if(crsf_protocol.is_armed()) {
+                motor.reset();
             }
             else {
-                Motor_Update(&motor);
+                motor.update(motors_values);
             }
 
 
