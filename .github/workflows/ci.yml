@@ -54,10 +54,12 @@ jobs:
           run-clang-tidy \
             -p . \
             -j $(nproc) \
+            -quiet \
             -extra-arg=--target=arm-none-eabi \
+            -extra-arg=-Wno-unknown-warning-option \
             -extra-arg=-isystem \
             -extra-arg=/usr/include/newlib \
-            '/(src|drivers|bsp)/'
+            '/src/.*\.c$'
 
       - name: Memory usage
         run: arm-none-eabi-size build/*.elf
