@@ -47,7 +47,7 @@ __STATIC_INLINE uint32_t p_CRSF_Receiver_Feed(struct CRSF_TypeDef* crsf, uint8_t
         if(crsf_frame[2] == CRSF_TYPE_RC_CHANNELS
             && CRSF_CRC8_Get(&crsf_frame[2], crsf_frame[1] - 1u) == crsf_frame[crsf_frame[1] + 1u]
         ) {
-            memcpy(crsf->frame, crsf_frame, CRSF_RC_FRAME_LEN + 2u);
+            __builtin_memcpy(crsf->frame, crsf_frame, CRSF_RC_FRAME_LEN + 2u);
             crsf->len = crsf_frame[1];
             return 1;
         }
@@ -56,25 +56,14 @@ __STATIC_INLINE uint32_t p_CRSF_Receiver_Feed(struct CRSF_TypeDef* crsf, uint8_t
 }
 //========================================================================================
 void CRSF_Receiver_Init(struct CRSF_TypeDef* crsf) {
-    UART2_RX_Init(crsf_rx_buffer);
+    UART2_RX_Init(crsf_rx_buffer, sizeof crsf_rx_buffer);
 
-    crsf->len = 0;
-
-    for(uint_fast8_t i = 0; i < CRSF_DATA_SIZE; i++) {
-        crsf->data[i] = 0;
-    }
-
-    for(uint_fast8_t i = 0; i < CRSF_FRAME_SIZE; i++) {
-        crsf->frame[i] = 0;
-    }
-
-    rx_tail = 0;
-    crsf_feed_pos = 0;
-    crsf_feed_skip = 0;
+    *crsf = (struct CRSF_TypeDef){0};
 }
 //----------------------------------------------------------------------------------------
 uint32_t CRSF_Receiver_Read(struct CRSF_TypeDef* crsf) {
-    while(UART1_RX_TryReadByte(&rx_tail)) {
+    const uint_fast16_t head = UART1_RX_GetHead(sizeof crsf_rx_buffer);
+    while(rx_tail != head) {
         const uint8_t b = crsf_rx_buffer[rx_tail];
         rx_tail = (rx_tail + 1u) & CRSF_MASK;
         if(p_CRSF_Receiver_Feed(crsf, b)) {

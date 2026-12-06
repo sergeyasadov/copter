@@ -2,9 +2,10 @@
 #define PLATFORM_STM32F1_UART1_H
 
 
+#include <stdint.h>
+
 #include "../../defines.h"
 #include "../../iodefs.h"
-#include "../../protocols/CRSF/CRSF_Defines.h"
 
 
 __STATIC_INLINE void UART2_RX_GPIO_Init(void) {
@@ -15,7 +16,7 @@ __STATIC_INLINE void UART2_RX_GPIO_Init(void) {
 }
 
 
-__STATIC_INLINE void UART2_RX_DMA_Init(volatile uint8_t* rxBuffer) {
+__STATIC_INLINE void UART2_RX_DMA_Init(volatile uint8_t* rxBuffer, const uint32_t rxBufferSize) {
     RCC->AHBENR |= RCC_AHBENR_DMA1EN;
     AFIO->MAPR |= AFIO_MAPR_USART1_REMAP;
 
@@ -23,14 +24,14 @@ __STATIC_INLINE void UART2_RX_DMA_Init(volatile uint8_t* rxBuffer) {
     DMA1_Channel5->CCR |= DMA_CCR_CIRC | DMA_CCR_MINC;
     DMA1_Channel5->CPAR = (uint32_t)&(USART1->DR);
     DMA1_Channel5->CMAR = (uint32_t)rxBuffer;
-    DMA1_Channel5->CNDTR = CRSF_BUFFER_SIZE;
+    DMA1_Channel5->CNDTR = rxBufferSize;
     DMA1_Channel5->CCR |= DMA_CCR_EN;
 }
 
 
-__STATIC_INLINE void UART2_RX_Init(volatile uint8_t* rxBuffer) {
+__STATIC_INLINE void UART2_RX_Init(volatile uint8_t* rxBuffer, const uint32_t rxBufferSize) {
     UART2_RX_GPIO_Init();
-    UART2_RX_DMA_Init(rxBuffer);
+    UART2_RX_DMA_Init(rxBuffer, rxBufferSize);
 
     USART1->BRR = 0xAB; // 115200
 
@@ -39,9 +40,10 @@ __STATIC_INLINE void UART2_RX_Init(volatile uint8_t* rxBuffer) {
 }
 
 
-__STATIC_INLINE uint8_t UART1_RX_TryReadByte(uint_fast16_t* tail) {
-    uint_fast16_t head = (CRSF_BUFFER_SIZE - DMA1_Channel5->CNDTR) & CRSF_MASK;
-    return *tail != head;
+__STATIC_INLINE uint_fast16_t UART1_RX_GetHead(const uint16_t size) {
+    return (uint_fast16_t)(
+        (size - DMA1_Channel5->CNDTR) & ((uint32_t)(size) - 1UL)
+    );
 }
 
 
