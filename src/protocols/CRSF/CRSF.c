@@ -31,7 +31,7 @@ uint8_t CRSF_CRC8_Get(const uint8_t* ptr, const uint_fast8_t len) {
 }
 
 
-void CRSF_DecodeChannels(struct CRSF_TypeDef* crsf) {
+void CRSF_DecodeChannels(struct CRSF_TypeDef* restrict crsf) {
     const uint8_t* payload = &crsf->frame[CRSF_OFFSET__PAYLOAD];
     crsf->data[0]  = (payload[0]         | (payload[1]  << 8)) & 0x07FF;
     crsf->data[1]  = ((payload[1]  >> 3) | (payload[2]  << 5)) & 0x07FF;
