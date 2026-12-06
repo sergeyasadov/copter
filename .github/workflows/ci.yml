@@ -34,16 +34,17 @@ jobs:
 
       - name: Cppcheck
         run: |
+          arm-none-eabi-gcc \
+            -mcpu=cortex-m3 \
+            -mthumb \
+            -dM -E -x c /dev/null > gcc_defines.h
+
           cppcheck \
             --project=compile_commands.json \
+            --include=gcc_defines.h \
             --platform=unix32 \
             --enable=warning,style,performance,portability \
             --error-exitcode=1 \
-            -D__GNUC__=13 \
-            -D__ARM_ARCH_7M__=1 \
-            -D__arm__=1 \
-            -D__thumb__=1 \
-            -DSTM32F103xB=1 \
             -i libs/
 
       - name: Clang-Tidy
