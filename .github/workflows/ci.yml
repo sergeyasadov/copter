@@ -17,17 +17,39 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install toolchain
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             gcc-arm-none-eabi \
             binutils-arm-none-eabi \
             libnewlib-arm-none-eabi \
-            make
+            make \
+            bear \
+            clang-tidy \
+            cppcheck
 
       - name: Build firmware
-        run: make -j$(nproc)
+        run: bear -- make -j$(nproc)
+
+      - name: Cppcheck
+        run: |
+          cppcheck \
+            --project=compile_commands.json \
+            --platform=unix32 \
+            --enable=warning,style,performance,portability \
+            --error-exitcode=1 \
+            -i libs/
+
+      - name: Clang-Tidy
+        run: |
+          run-clang-tidy \
+            -p . \
+            -j $(nproc) \
+            -extra-arg=--target=arm-none-eabi \
+            -extra-arg=-isystem \
+            -extra-arg=/usr/include/newlib \
+            '/(src|drivers|bsp)/'
 
       - name: Memory usage
         run: arm-none-eabi-size build/*.elf

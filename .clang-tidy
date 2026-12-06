@@ -1,0 +1,17 @@
+Checks: >
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  performance-*,
+  portability-*,
+  readability-identifier-naming,
+  readability-braces-around-statements,
+  readability-misleading-indentation
+
+WarningsAsErrors: 'clang-analyzer-*'
+
+HeaderFilterRegex: '(^|/)(src|include|drivers|bsp)/'
+
+SystemHeaders: false
+
+FormatStyle: none
