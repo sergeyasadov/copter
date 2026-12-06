@@ -46,7 +46,7 @@ jobs:
             --enable=warning,style,performance,portability \
             --error-exitcode=1 \
             --relative-paths="$PWD" \
-            --suppress="*:libs/**" \
+            --suppress="*:libs/*" \
             -i libs/
 
       - name: Clang-Tidy
