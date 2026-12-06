@@ -39,6 +39,11 @@ jobs:
             --platform=unix32 \
             --enable=warning,style,performance,portability \
             --error-exitcode=1 \
+            -D__GNUC__=13 \
+            -D__ARM_ARCH_7M__=1 \
+            -D__arm__=1 \
+            -D__thumb__=1 \
+            -DSTM32F103xB=1 \
             -i libs/
 
       - name: Clang-Tidy
